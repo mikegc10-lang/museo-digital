@@ -1,7 +1,7 @@
 {
  "name": "Museo Digital",
  "short_name": "Museo",
- "description": "50 obras maestras del mundo, con su explicación e historia.",
+ "description": "62 obras maestras del mundo, con su historia, su voz poética y algún secreto.",
  "lang": "es",
  "start_url": "./",
  "scope": "./",
