@@ -201,6 +201,37 @@ footer p{margin:0 0 6px}
   .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 12px}
   .room{grid-template-columns:96px minmax(0,1fr)}.room .stack{height:104px}.room .stack img{width:62px;height:80px}
 }
+
+/* ---- obra: imagen fija + texto que se desvanece hacia arriba ---- */
+:root{--hd:calc(58px + var(--st));--stageMax:clamp(240px,48svh,540px);--stageH:var(--stageMax)}
+body.work .stage{position:fixed;top:var(--hd);left:0;right:0;height:var(--stageH);z-index:4;overflow:hidden;background:var(--bg);transition:background-color .7s,height .45s ease;padding:12px max(4vw,14px) 0;display:flex;justify-content:center;align-items:flex-start}
+body.work .stage::after{display:none}
+body.work .stage .haze{opacity:.18}
+body.work .art{padding:0;height:100%;display:flex;justify-content:center;align-items:flex-start}
+body.work .art img{max-height:calc(var(--stageMax) - 12px);max-width:100%;-webkit-mask-image:linear-gradient(to bottom,#000 80%,transparent 100%);mask-image:linear-gradient(to bottom,#000 80%,transparent 100%);box-shadow:none}
+body.work.whole{--stageMax:calc(100svh - var(--hd) - var(--tab) - var(--sb) - 20px)}
+body.work.whole .art img{-webkit-mask-image:none;mask-image:none}
+.fadetop{display:none}
+body.work .fadetop{display:block;position:fixed;left:0;right:0;top:calc(var(--hd) + var(--stageH));height:88px;z-index:3;pointer-events:none;background:linear-gradient(to bottom,var(--bg) 8%,color-mix(in srgb,var(--bg) 70%,transparent) 45%,transparent);transition:top .45s ease,background-color .7s}
+body.work .sheet{margin:0 auto;padding-top:calc(var(--stageH) + 34px)}
+body.work.whole .sheet{margin-top:0}
+body.work .pills{position:static;margin-top:24px}
+body.work .sheet h1{font-size:clamp(28px,4.4vw,44px)}
+body.work .orig{font-size:18px}
+body.work .lead{font-size:clamp(19px,2.1vw,22px)}
+.hero h1{font-size:clamp(28px,4.2vw,46px)}
+.hero .pic{height:clamp(280px,58vh,600px)}
+@media(min-width:900px){
+  :root{--stageH:calc(100vh - 58px)}
+  body.work .stage{right:auto;width:52vw;height:calc(100vh - var(--hd));padding:28px 3vw;align-items:center}
+  body.work .art{align-items:center}
+  body.work .art img{max-height:calc(100vh - var(--hd) - 56px);-webkit-mask-image:none;mask-image:none;box-shadow:0 24px 60px -20px #000}
+  body.work .fadetop{left:52vw;top:var(--hd);height:110px}
+  body.work .sheet{margin:0 0 0 52vw;max-width:none;padding:48px clamp(28px,4vw,64px) 30px;max-width:calc(48vw)}
+  body.work.whole .stage{width:100vw}
+  body.work.whole .sheet,body.work.whole .fadetop{opacity:0;pointer-events:none}
+  body.work + footer,body.work footer{margin-left:52vw}
+}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}::view-transition-group(*){animation:none!important}}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.35s}
 ::view-transition-group(art){animation-duration:.55s;animation-timing-function:cubic-bezier(.2,.8,.2,1)}
@@ -304,7 +335,7 @@ function vWork(w){
   const i=W.indexOf(w),p=W[(i-1+W.length)%W.length],n=W[(i+1)%W.length],P=w.p;
   setBg(w.tint);
   return `<div class="stage"><div class="haze" style="background-image:url('${mid(w)}')"></div>
-    <figure class="art"><img id="artimg" src="${full(w)}" alt="${esc(w.t)}, de ${esc(w.a)}" width="${w.w}" height="${w.h}" title="Toca para ver la obra completa"></figure></div>
+    <figure class="art"><img id="artimg" src="${full(w)}" alt="${esc(w.t)}, de ${esc(w.a)}" width="${w.w}" height="${w.h}" title="Toca para ver la obra completa"></figure></div><div class="fadetop" aria-hidden="true"></div>
    <article class="sheet" id="sheet">
     <p class="eyebrow">Sala ${w.s} · ${SALAS[w.s].n}</p>
     <h1>${esc(w.t)}</h1><p class="orig">${esc(w.o)}</p>
@@ -332,7 +363,7 @@ function route(){
   const h=location.hash.slice(1),w=byId(h),t=tabOf(h);
   if(h===shown)return;
   document.body.classList.remove("whole");
-  document.body.classList.toggle("sub",!!(w||h.startsWith("sala-")));
+  document.body.classList.toggle("sub",!!(w||h.startsWith("sala-")));document.body.classList.toggle("work",!!w);if(!w)document.body.style.removeProperty('--stageH');
   document.querySelectorAll("[data-tab]").forEach(b=>b.toggleAttribute("aria-current",false));
   const act=document.querySelector(`[data-tab=${t==="obra"?"salas":t}]`);if(act)act.setAttribute("aria-current","page");
   if(w){app.innerHTML=vWork(w);lastId=w.id;store.set("last",w.id);document.title=w.t+" · Museo Digital";afterWork();}
@@ -366,7 +397,8 @@ function afterRoom(s){const t=$("#track");const L=W.filter(w=>w.s===s);const k=L
 let artRO,secIO;
 function afterWork(){
   const im=$("#artimg"),sh=$("#sheet");
-  if(artRO)artRO.disconnect();artRO=new ResizeObserver(()=>{const h=im.getBoundingClientRect().height;sh.style.setProperty("--ov",-Math.round(Math.min(h*.24,190))+"px")});artRO.observe(im);
+  const fit=()=>{if(innerWidth>=900){document.body.style.removeProperty('--stageH');return}const h=im.getBoundingClientRect().height;if(h>40)document.body.style.setProperty('--stageH',Math.ceil(h+14)+'px')};im.addEventListener('load',fit);
+  if(artRO)artRO.disconnect();artRO=new ResizeObserver(()=>{fit();const h=im.getBoundingClientRect().height;sh.style.setProperty("--ov",-Math.round(Math.min(h*.24,190))+"px")});artRO.observe(im);
   if(secIO)secIO.disconnect();
   secIO=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){document.querySelectorAll("#pills a").forEach(a=>{const on=a.dataset.sec===e.target.id;a.classList.toggle("on",on);if(on)a.scrollIntoView({inline:"nearest",block:"nearest"})})}})},{rootMargin:"-45% 0px -50% 0px"});
   document.querySelectorAll(".sheet section").forEach(s=>secIO.observe(s));
