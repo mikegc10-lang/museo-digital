@@ -277,10 +277,17 @@ body.work.whole .shrink{display:inline-flex!important;position:fixed;z-index:7;t
 /* poesía: la palabra al centro */
 body.pmode .stage,body.pmode .fadetop{display:none!important}
 body.pmode .sheet{padding-top:calc(var(--bar) + 10px)!important}
-body.pmode .pg{background:rgba(22,22,26,.94)}
+body.pmode{--peek:5px;--gap:6px}
+body.pmode .pg{background:rgba(22,22,26,.94);padding:20px 15px 18px;border-radius:18px}
+body.pmode .pg>.in{max-width:none}
+body.pmode .ptext p{margin:0 0 .9em}
+body.pmode .rimas .rw{padding:0 1px}
+.ptext .vl{display:block;padding-left:1.1em;text-indent:-1.1em}
+body.pmode .ptext.long{font-size:clamp(16px,4.1vw,24px)}
+body.pmode .ptext.xlong{font-size:clamp(16px,3.9vw,22px)}
 .ptitle h1{font-size:clamp(34px,7vw,56px);line-height:1.04;margin:6px 0 8px}
 .ptitle .by{color:var(--soft);font-size:16px;margin:0 0 18px}
-body.pmode .ptext{font-size:clamp(19px,2.6vw,26px);line-height:1.65}
+body.pmode .ptext{font-size:clamp(18px,4.6vw,26px);line-height:1.6}
 .tn{font-size:13.5px;color:var(--soft);margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line)}
 .rnote{font-size:14px;color:var(--gilt);margin:6px 0 0}
 .rtool{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 16px}
@@ -306,7 +313,7 @@ body.pmode .ptext{font-size:clamp(19px,2.6vw,26px);line-height:1.65}
 .prow q{display:block;font:italic 400 18px/1.35 "Cormorant Garamond",Georgia,serif;color:#e9e1d3;margin:2px 0 4px}
 .prow q::before{content:"«"}.prow q::after{content:"»"}
 .rmk{font-style:normal;color:#f6da95;margin-left:4px}
-@media(min-width:900px){body.pmode .secbar{left:0;justify-content:center}body.pmode .sheet{margin:0 auto!important;max-width:880px!important}body.pmode footer{margin-left:0}}
+@media(min-width:900px){body.pmode .secbar{left:0!important;justify-content:center}body.pmode .sheet{margin:0 auto!important;max-width:1180px!important}body.pmode{--peek:24px;--gap:16px}body.pmode .pg{padding:32px 44px 28px}body.pmode footer{margin-left:0}}
 /* poesía */
 .ptext{font:400 20px/1.6 "Cormorant Garamond",Georgia,serif;color:#f1ebe0}
 .ptext p{margin:0 0 1.1em}
@@ -426,7 +433,7 @@ const byP=h=>h&&h.startsWith("poema-")?PO.find(p=>p.id===h.slice(6)):null;
 const first=p=>p.text.split("\n").find(l=>l.trim()&&l.trim()!=="[…]").replace(/[,;:.…]+$/,"");
 const pcard=p=>`<button class="card pcard" data-open="poema-${p.id}"><q>${esc(first(p))}</q><span><b>${esc(p.t)}</b><small>${flag(p.g[0])} ${esc(p.an)} · ${esc(p.year)}</small></span></button>`;
 function rhymed(text,rh){let i=0;return text.split("\n\n").map(st=>`<p>${st.split("\n").map(l=>{if(!l.trim()||l.trim()==="[…]")return esc(l);const c=rh?rh[i++]:"-";if(!rh||c==="-")return esc(l);
-  const m=l.match(/^(.*?)([\p{L}]+)([^\p{L}]*)$/u);if(!m)return esc(l);return `${esc(m[1])}<span class="rw r${c}">${esc(m[2])}<sup>${c.toUpperCase()}</sup></span>${esc(m[3])}`}).join("<br>")}</p>`).join("")}
+  const m=l.match(/^(.*?)([\p{L}]+)([^\p{L}]*)$/u);if(!m)return esc(l);return `${esc(m[1])}<span class="rw r${c}">${esc(m[2])}<sup>${c.toUpperCase()}</sup></span>${esc(m[3])}`}).map(x=>`<span class="vl">${x}</span>`).join("")}</p>`).join("")}
 const full=w=>"img/"+w.img+".jpg", mid=w=>"img/m/"+w.img+".jpg", th=w=>"img/t/"+w.img+".jpg";
 const heart='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-9.2-8.6C1.2 8.3 3 4.8 6.4 4.5c2-.2 3.9 1 5.6 3 1.7-2 3.6-3.2 5.6-3 3.4.3 5.2 3.8 3.6 6.9C19 15.6 12 20 12 20z"/></svg>';
 const norm=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
@@ -571,7 +578,7 @@ function vPoem(p){
   const pages=[
    `<div class="ptitle"><p class="eyebrow">${esc(p.year)} · ${esc(p.pais)}</p><h1>${esc(p.t)}</h1><p class="by">${flag(g[0])} ${esc(p.a)}</p></div>
     ${p.rh?rb(p.rt):""}
-    <div class="ptext rimas">${rhymed(p.text,p.rh)}</div>
+    <div class="ptext rimas${Math.max(...p.text.split("\n").map(l=>l.length))>58?" xlong":Math.max(...p.text.split("\n").map(l=>l.length))>42?" long":""}">${rhymed(p.text,p.rh)}</div>
     ${!p.rh&&p.rho?`<p class="rnote">✦ Esta traducción no rima. La rima está en el original: búscala en «Voz eterna».</p>`:""}
     <p class="tn">${esc(p.tn)}</p>
     <div class="dtools">${favBtn({id:"poema-"+p.id,t:p.t})}<span class="hint" style="margin:0">Desliza para conocerlo <i>→</i></span></div>`,
